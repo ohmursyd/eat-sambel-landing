@@ -2,8 +2,10 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { ShoppingCart, User, Settings, LogOut } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useCart } from "@/context/CartContext";
+import ChiliMark from "./ChiliMark";
 
 const TIKTOK_URL = "https://www.tiktok.com/@eatsambelmy";
 const WHATSAPP_URL = "https://wa.me/60";
@@ -14,37 +16,37 @@ export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-black/5 bg-[var(--background)]/90 backdrop-blur-sm">
-      <nav className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
-        <Link href="/#top" className="flex items-center gap-2 font-bold text-lg">
-          <span className="text-2xl">🌶️</span>
+    <header className="sticky top-0 z-50 w-full border-b border-hairline bg-background/90 backdrop-blur-sm">
+      <nav className="mx-auto flex max-w-6xl items-center justify-between px-6 py-3">
+        <Link href="/#top" className="flex items-center gap-2 text-[17px] font-medium text-text-primary">
+          <ChiliMark className="h-5 w-5 text-accent" />
           <span>Eat Sambel</span>
         </Link>
 
-        <div className="hidden items-center gap-8 text-sm font-medium text-[var(--foreground)]/70 md:flex">
-          <a href="/#tentang" className="transition hover:text-red-600">
+        <div className="hidden items-center gap-8 text-sm text-text-secondary md:flex">
+          <a href="/#tentang" className="transition-colors hover:text-text-primary">
             Tentang
           </a>
-          <a href="/#produk" className="transition hover:text-red-600">
+          <a href="/#produk" className="transition-colors hover:text-text-primary">
             Produk
           </a>
-          <a href="/#testimoni" className="transition hover:text-red-600">
+          <a href="/#testimoni" className="transition-colors hover:text-text-primary">
             Testimoni
           </a>
-          <a href="/#order" className="transition hover:text-red-600">
-            Cara Order
+          <a href="/#order" className="transition-colors hover:text-text-primary">
+            Cara order
           </a>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2">
           <Link
             href="/cart"
-            className="relative rounded-full border border-black/10 p-2 text-lg transition hover:bg-black/5"
+            className="relative rounded-lg border border-hairline p-2 text-text-secondary transition-colors hover:bg-raised"
             aria-label="Troli"
           >
-            🛒
+            <ShoppingCart className="h-[18px] w-[18px]" strokeWidth={1.5} />
             {totalCount > 0 && (
-              <span className="absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-600 px-1 text-[11px] font-bold text-white">
+              <span className="absolute -top-1.5 -right-1.5 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-accent px-1 text-[11px] font-medium text-white tabular-nums">
                 {totalCount}
               </span>
             )}
@@ -53,9 +55,9 @@ export default function Navbar() {
           {!loading && !user && (
             <Link
               href="/sign-in"
-              className="rounded-full bg-red-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-red-700"
+              className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-accent-ink"
             >
-              Log Masuk
+              Log masuk
             </Link>
           )}
 
@@ -63,42 +65,45 @@ export default function Navbar() {
             <div className="relative">
               <button
                 onClick={() => setMenuOpen((v) => !v)}
-                className="flex items-center gap-2 rounded-full border border-black/10 px-3 py-2 text-sm font-medium transition hover:bg-black/5"
+                className="flex items-center gap-2 rounded-lg border border-hairline px-3 py-2 text-sm text-text-secondary transition-colors hover:bg-raised"
               >
-                <span>👤</span>
+                <User className="h-[16px] w-[16px]" strokeWidth={1.5} />
                 <span className="hidden sm:inline">
                   {profile?.full_name || user.email?.split("@")[0]}
                 </span>
               </button>
               {menuOpen && (
                 <div
-                  className="absolute right-0 mt-2 w-48 overflow-hidden rounded-xl border border-black/10 bg-white shadow-lg"
+                  className="absolute right-0 mt-2 w-44 overflow-hidden rounded-xl border border-hairline bg-card shadow-[0_8px_24px_rgba(0,0,0,0.06)]"
                   onMouseLeave={() => setMenuOpen(false)}
                 >
                   {isAdmin && (
                     <Link
                       href="/admin"
-                      className="block px-4 py-3 text-sm hover:bg-orange-50"
+                      className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-text-secondary transition-colors hover:bg-raised"
                       onClick={() => setMenuOpen(false)}
                     >
-                      ⚙️ Admin Panel
+                      <Settings className="h-[16px] w-[16px]" strokeWidth={1.5} />
+                      Admin panel
                     </Link>
                   )}
                   <Link
                     href="/cart"
-                    className="block px-4 py-3 text-sm hover:bg-orange-50"
+                    className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-text-secondary transition-colors hover:bg-raised"
                     onClick={() => setMenuOpen(false)}
                   >
-                    🛒 Troli Saya
+                    <ShoppingCart className="h-[16px] w-[16px]" strokeWidth={1.5} />
+                    Troli saya
                   </Link>
                   <button
                     onClick={() => {
                       setMenuOpen(false);
                       signOut();
                     }}
-                    className="block w-full px-4 py-3 text-left text-sm text-red-600 hover:bg-red-50"
+                    className="flex w-full items-center gap-2.5 px-4 py-2.5 text-left text-sm text-accent-ink transition-colors hover:bg-raised"
                   >
-                    Log Keluar
+                    <LogOut className="h-[16px] w-[16px]" strokeWidth={1.5} />
+                    Log keluar
                   </button>
                 </div>
               )}

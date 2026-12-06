@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
+import { Lock } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import {
   supabase,
@@ -34,7 +35,6 @@ const emptyForm = {
   slug: "",
   description: "",
   price: "",
-  emoji: "🌶️",
   tag: "",
   stock: "100",
   is_active: true,
@@ -49,7 +49,7 @@ export default function AdminPage() {
   if (!user) {
     return (
       <div className="mx-auto max-w-md px-6 py-20 text-center">
-        <p>Log masuk dahulu untuk akses admin panel.</p>
+        <p className="text-text-secondary">Log masuk dahulu untuk akses admin panel.</p>
       </div>
     );
   }
@@ -57,9 +57,9 @@ export default function AdminPage() {
   if (!isAdmin) {
     return (
       <div className="mx-auto max-w-md px-6 py-20 text-center">
-        <div className="text-5xl">🔒</div>
-        <h1 className="mt-4 text-xl font-bold">Akses Ditolak</h1>
-        <p className="mt-2 text-sm text-[var(--foreground)]/60">
+        <Lock className="mx-auto h-9 w-9 text-text-muted" strokeWidth={1.5} />
+        <h1 className="mt-4 text-xl font-medium text-text-primary">Akses ditolak</h1>
+        <p className="mt-2 text-sm text-text-secondary">
           Akaun anda bukan admin. Hubungi pemilik sistem kalau ini silap.
         </p>
       </div>
@@ -68,17 +68,17 @@ export default function AdminPage() {
 
   return (
     <div className="mx-auto max-w-6xl px-6 py-10">
-      <h1 className="text-2xl font-bold">Admin Panel — Eat Sambel</h1>
+      <h1 className="text-2xl font-medium text-text-primary">Admin panel — Eat Sambel</h1>
 
-      <div className="mt-6 flex gap-2 border-b border-black/10">
+      <div className="mt-6 flex gap-6 border-b border-hairline">
         {(["products", "orders"] as Tab[]).map((t) => (
           <button
             key={t}
             onClick={() => setTab(t)}
-            className={`px-4 py-2 text-sm font-semibold ${
+            className={`-mb-px border-b-2 px-1 py-2.5 text-sm font-medium transition-colors ${
               tab === t
-                ? "border-b-2 border-red-600 text-red-600"
-                : "text-[var(--foreground)]/50"
+                ? "border-accent text-text-primary"
+                : "border-transparent text-text-muted hover:text-text-secondary"
             }`}
           >
             {t === "products" ? "Produk" : "Order"}
@@ -136,7 +136,6 @@ function ProductsTab() {
       slug: form.slug || slugify(form.name),
       description: form.description,
       price_cents: priceCents,
-      emoji: form.emoji || "🌶️",
       tag: form.tag,
       stock: parseInt(form.stock) || 0,
       is_active: form.is_active,
@@ -182,20 +181,14 @@ function ProductsTab() {
     <div className="space-y-8">
       <form
         onSubmit={handleCreate}
-        className="grid gap-3 rounded-2xl border border-black/5 bg-white p-6 sm:grid-cols-2 lg:grid-cols-4"
+        className="grid gap-3 rounded-2xl border border-hairline bg-card p-6 sm:grid-cols-2 lg:grid-cols-3"
       >
-        <h2 className="col-span-full font-semibold">Tambah Produk Baru</h2>
+        <h2 className="col-span-full font-medium text-text-primary">Tambah produk baru</h2>
         <input
           placeholder="Nama produk"
           value={form.name}
           onChange={(e) => setForm({ ...form, name: e.target.value })}
-          className="rounded-lg border border-black/10 px-3 py-2"
-        />
-        <input
-          placeholder="Emoji (cth 🌶️)"
-          value={form.emoji}
-          onChange={(e) => setForm({ ...form, emoji: e.target.value })}
-          className="rounded-lg border border-black/10 px-3 py-2"
+          className="rounded-lg border border-hairline bg-background px-3 py-2 text-text-primary outline-none focus:border-accent"
         />
         <input
           placeholder="Harga (RM)"
@@ -203,72 +196,70 @@ function ProductsTab() {
           step="0.01"
           value={form.price}
           onChange={(e) => setForm({ ...form, price: e.target.value })}
-          className="rounded-lg border border-black/10 px-3 py-2"
+          className="rounded-lg border border-hairline bg-background px-3 py-2 text-text-primary outline-none focus:border-accent"
         />
         <input
           placeholder="Stok"
           type="number"
           value={form.stock}
           onChange={(e) => setForm({ ...form, stock: e.target.value })}
-          className="rounded-lg border border-black/10 px-3 py-2"
+          className="rounded-lg border border-hairline bg-background px-3 py-2 text-text-primary outline-none focus:border-accent"
         />
         <input
           placeholder="Tag (cth Best Seller)"
           value={form.tag}
           onChange={(e) => setForm({ ...form, tag: e.target.value })}
-          className="rounded-lg border border-black/10 px-3 py-2"
+          className="rounded-lg border border-hairline bg-background px-3 py-2 text-text-primary outline-none focus:border-accent"
         />
         <input
           placeholder="Slug (auto jika kosong)"
           value={form.slug}
           onChange={(e) => setForm({ ...form, slug: e.target.value })}
-          className="rounded-lg border border-black/10 px-3 py-2"
+          className="rounded-lg border border-hairline bg-background px-3 py-2 text-text-primary outline-none focus:border-accent"
         />
         <textarea
           placeholder="Deskripsi"
           value={form.description}
           onChange={(e) => setForm({ ...form, description: e.target.value })}
-          className="col-span-full rounded-lg border border-black/10 px-3 py-2"
+          className="col-span-full rounded-lg border border-hairline bg-background px-3 py-2 text-text-primary outline-none focus:border-accent"
           rows={2}
         />
         {error && (
-          <p className="col-span-full rounded-lg bg-red-50 px-3 py-2 text-sm text-red-600">
+          <p className="col-span-full rounded-lg bg-raised px-3 py-2 text-sm text-accent-ink">
             {error}
           </p>
         )}
         <button
           type="submit"
           disabled={saving}
-          className="col-span-full rounded-full bg-red-600 py-2.5 text-sm font-semibold text-white disabled:opacity-60"
+          className="col-span-full rounded-lg bg-accent py-2.5 text-sm font-medium text-white transition-colors hover:bg-accent-ink disabled:opacity-60"
         >
-          {saving ? "Menyimpan..." : "+ Tambah Produk"}
+          {saving ? "Menyimpan..." : "Tambah produk"}
         </button>
       </form>
 
-      <div className="overflow-x-auto rounded-2xl border border-black/5 bg-white">
+      <div className="overflow-x-auto rounded-2xl border border-hairline bg-card">
         <table className="w-full text-sm">
-          <thead className="bg-black/5 text-left">
+          <thead className="border-b border-hairline text-left text-text-muted">
             <tr>
-              <th className="p-3">Produk</th>
-              <th className="p-3">Harga</th>
-              <th className="p-3">Stok</th>
-              <th className="p-3">Aktif</th>
+              <th className="p-3 font-normal">Produk</th>
+              <th className="p-3 font-normal">Harga</th>
+              <th className="p-3 font-normal">Stok</th>
+              <th className="p-3 font-normal">Status</th>
               <th className="p-3"></th>
             </tr>
           </thead>
           <tbody>
             {loading ? (
               <tr>
-                <td className="p-3" colSpan={5}>
+                <td className="p-3 text-text-muted" colSpan={5}>
                   Memuatkan...
                 </td>
               </tr>
             ) : (
               products.map((p) => (
-                <tr key={p.id} className="border-t border-black/5">
-                  <td className="p-3">
-                    {p.emoji} {p.name}
-                  </td>
+                <tr key={p.id} className="border-t border-hairline">
+                  <td className="p-3 text-text-primary">{p.name}</td>
                   <td className="p-3">
                     <input
                       type="number"
@@ -277,7 +268,7 @@ function ProductsTab() {
                       onBlur={(e) =>
                         updatePrice(p, Math.round(parseFloat(e.target.value) * 100))
                       }
-                      className="w-24 rounded border border-black/10 px-2 py-1"
+                      className="w-24 rounded-md border border-hairline bg-background px-2 py-1 tabular-nums text-text-primary outline-none focus:border-accent"
                     />
                   </td>
                   <td className="p-3">
@@ -285,16 +276,14 @@ function ProductsTab() {
                       type="number"
                       defaultValue={p.stock}
                       onBlur={(e) => updateStock(p, parseInt(e.target.value) || 0)}
-                      className="w-20 rounded border border-black/10 px-2 py-1"
+                      className="w-20 rounded-md border border-hairline bg-background px-2 py-1 tabular-nums text-text-primary outline-none focus:border-accent"
                     />
                   </td>
                   <td className="p-3">
                     <button
                       onClick={() => toggleActive(p)}
-                      className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                        p.is_active
-                          ? "bg-green-100 text-green-700"
-                          : "bg-gray-100 text-gray-500"
+                      className={`rounded-md px-2.5 py-1 text-xs font-medium ${
+                        p.is_active ? "text-[#16a34a]" : "text-text-muted"
                       }`}
                     >
                       {p.is_active ? "Aktif" : "Disembunyikan"}
@@ -303,7 +292,7 @@ function ProductsTab() {
                   <td className="p-3">
                     <button
                       onClick={() => handleDelete(p)}
-                      className="text-red-600 hover:underline"
+                      className="text-text-muted transition-colors hover:text-accent-ink"
                     >
                       Padam
                     </button>
@@ -358,36 +347,36 @@ function OrdersTab() {
     load();
   }
 
-  if (loading) return <p>Memuatkan order...</p>;
-  if (orders.length === 0) return <p>Tiada order lagi.</p>;
+  if (loading) return <p className="text-text-muted">Memuatkan order...</p>;
+  if (orders.length === 0) return <p className="text-text-muted">Tiada order lagi.</p>;
 
   return (
     <div className="space-y-3">
       {orders.map((o) => (
         <div
           key={o.id}
-          className="rounded-2xl border border-black/5 bg-white p-4"
+          className="rounded-2xl border border-hairline bg-card p-4"
         >
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <p className="font-semibold">
+              <p className="font-medium text-text-primary">
                 {o.customer_name}{" "}
-                <span className="font-mono text-xs text-[var(--foreground)]/40">
+                <span className="font-mono text-xs text-text-muted">
                   #{o.id.slice(0, 8)}
                 </span>
               </p>
-              <p className="text-sm text-[var(--foreground)]/60">
+              <p className="text-sm text-text-secondary">
                 {o.customer_phone} · {new Date(o.created_at).toLocaleString("ms-MY")}
               </p>
             </div>
             <div className="flex items-center gap-3">
-              <span className="font-bold text-red-700">
+              <span className="font-medium tabular-nums text-accent">
                 {formatMYR(o.total_cents)}
               </span>
               <select
                 value={o.status}
                 onChange={(e) => updateStatus(o.id, e.target.value as OrderStatus)}
-                className="rounded-full border border-black/10 px-3 py-1.5 text-xs font-semibold"
+                className="rounded-lg border border-hairline bg-background px-3 py-1.5 text-xs font-medium text-text-secondary outline-none focus:border-accent"
               >
                 {STATUS_OPTIONS.map((s) => (
                   <option key={s} value={s}>
@@ -397,7 +386,7 @@ function OrdersTab() {
               </select>
               <button
                 onClick={() => toggleExpand(o.id)}
-                className="text-sm text-[var(--foreground)]/50 hover:underline"
+                className="text-sm text-text-muted transition-colors hover:text-text-secondary"
               >
                 {expanded === o.id ? "Tutup" : "Detail"}
               </button>
@@ -405,13 +394,15 @@ function OrdersTab() {
           </div>
 
           {expanded === o.id && (
-            <div className="mt-4 space-y-2 border-t border-black/5 pt-4 text-sm">
-              <p className="text-[var(--foreground)]/60">
-                <strong>Alamat:</strong> {o.customer_address}
+            <div className="mt-4 space-y-2 border-t border-hairline pt-4 text-sm text-text-secondary">
+              <p>
+                <span className="text-text-muted">Alamat: </span>
+                {o.customer_address}
               </p>
               {o.notes && (
-                <p className="text-[var(--foreground)]/60">
-                  <strong>Nota:</strong> {o.notes}
+                <p>
+                  <span className="text-text-muted">Nota: </span>
+                  {o.notes}
                 </p>
               )}
               <div className="mt-2 space-y-1">
@@ -420,7 +411,7 @@ function OrdersTab() {
                     <span>
                       {it.quantity}x {it.product_name}
                     </span>
-                    <span>{formatMYR(it.unit_price_cents * it.quantity)}</span>
+                    <span className="tabular-nums">{formatMYR(it.unit_price_cents * it.quantity)}</span>
                   </div>
                 ))}
               </div>
