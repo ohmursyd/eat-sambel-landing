@@ -1,31 +1,43 @@
-const products = [
-  {
-    emoji: "🌶️",
-    name: "Sambal Nyet Original",
-    desc: "Sambal signature — pedas seimbang, sedap dengan apa-apa lauk.",
-    tag: "Best Seller",
-  },
-  {
-    emoji: "🐟",
-    name: "Sambal Bilis",
-    desc: "Bilis rangup bercampur sambal pekat, power untuk breakfast.",
-    tag: "Classic",
-  },
-  {
-    emoji: "🥚",
-    name: "Sambal Petai",
-    desc: "Untuk peminat petai tegar — pekat, berbau wangi, pedas mantap.",
-    tag: "Limited Batch",
-  },
-  {
-    emoji: "🔥",
-    name: "Sambal Extra Pedas",
-    desc: "Versi untuk yang tahan cabaran — level pedas naik dua kali ganda.",
-    tag: "Pedas Gila",
-  },
-];
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { supabase, Product, formatMYR } from "@/lib/supabaseClient";
+import { useAuth } from "@/context/AuthContext";
+import { useCart } from "@/context/CartContext";
 
 export default function Products() {
+  const [products, setProducts] = useState<Product[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [addedId, setAddedId] = useState<string | null>(null);
+  const { user } = useAuth();
+  const { addToCart } = useCart();
+
+  useEffect(() => {
+    async function load() {
+      const { data } = await supabase
+        .from("products")
+        .select("*")
+        .eq("is_active", true)
+        .order("sort_order", { ascending: true });
+      setProducts((data as Product[]) ?? []);
+      setLoading(false);
+    }
+    load();
+  }, []);
+
+  async function handleAdd(productId: string) {
+    if (!user) {
+      window.location.href = "/sign-in?next=/#produk";
+      return;
+    }
+    const { error } = await addToCart(productId, 1);
+    if (!error) {
+      setAddedId(productId);
+      setTimeout(() => setAddedId((v) => (v === productId ? null : v)), 1500);
+    }
+  }
+
   return (
     <section
       id="produk"
@@ -40,30 +52,67 @@ export default function Products() {
             Pilih Sambal Ikut Citarasa Anda
           </h2>
           <p className="mx-auto mt-3 max-w-xl text-[var(--foreground)]/70">
-            Semua varian dimasak fresh mengikut tempahan batch. Harga &amp;
-            saiz balang boleh semak terus di TikTok Shop kami.
+            Semua varian dimasak fresh mengikut tempahan batch. Tambah ke
+            troli dan checkout terus di sini.
           </p>
         </div>
 
-        <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {products.map((p) => (
-            <div
-              key={p.name}
-              className="group rounded-2xl border border-black/5 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-lg"
-            >
-              <div className="flex items-center justify-between">
-                <span className="text-4xl">{p.emoji}</span>
-                <span className="rounded-full bg-red-50 px-3 py-1 text-xs font-semibold text-red-600">
-                  {p.tag}
-                </span>
+        {loading ? (
+          <p className="mt-12 text-center text-sm text-[var(--foreground)]/50">
+            Memuatkan produk...
+          </p>
+        ) : products.length === 0 ? (
+          <p className="mt-12 text-center text-sm text-[var(--foreground)]/50">
+            Tiada produk tersedia sekarang. Sila semak semula sebentar lagi.
+          </p>
+        ) : (
+          <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {products.map((p) => (
+              <div
+                key={p.id}
+                className="group flex flex-col rounded-2xl border border-black/5 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-lg"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="text-4xl">{p.emoji}</span>
+                  {p.tag && (
+                    <span className="rounded-full bg-red-50 px-3 py-1 text-xs font-semibold text-red-600">
+                      {p.tag}
+                    </span>
+                  )}
+                </div>
+                <h3 className="mt-4 font-semibold">{p.name}</h3>
+                <p className="mt-1 flex-1 text-sm text-[var(--foreground)]/60">
+                  {p.description}
+                </p>
+                <div className="mt-4 flex items-center justify-between">
+                  <span className="font-bold text-red-700">
+                    {formatMYR(p.price_cents)}
+                  </span>
+                  <button
+                    onClick={() => handleAdd(p.id)}
+                    disabled={p.stock <= 0}
+                    className="rounded-full bg-red-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:bg-gray-300"
+                  >
+                    {p.stock <= 0
+                      ? "Stok Kosong"
+                      : addedId === p.id
+                        ? "Ditambah ✓"
+                        : "Tambah ke Troli"}
+                  </button>
+                </div>
               </div>
-              <h3 className="mt-4 font-semibold">{p.name}</h3>
-              <p className="mt-1 text-sm text-[var(--foreground)]/60">
-                {p.desc}
-              </p>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        )}
+
+        {!user && products.length > 0 && (
+          <p className="mt-6 text-center text-sm text-[var(--foreground)]/50">
+            <Link href="/sign-in" className="font-semibold text-red-600 underline">
+              Log masuk
+            </Link>{" "}
+            untuk tambah produk ke troli dan buat order.
+          </p>
+        )}
       </div>
     </section>
   );
